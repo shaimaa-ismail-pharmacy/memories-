@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ar-EG" dir="rtl"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d2b2f">
+<title>مين أكتر؟</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#12201f;--bg2:#1b2e2c;--ink:#f6efe4;--gold:#e0b25a;--soft:#9fb3ae;--a:#f08a6c;--b:#6cc4f0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(circle at 50% 0%,#22403c,#0e1a19 70%);color:var(--ink);font:17px/1.65 Tajawal,system-ui,sans-serif;display:flex;flex-direction:column;min-height:100dvh;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+.wrap{max-width:520px;margin:auto;width:100%;flex:1;display:flex;flex-direction:column;justify-content:center;padding:18px 0}
+h1{font-size:2rem;margin:.1em 0 .2em;text-align:center;color:var(--gold)}
+h2{font-size:1.45rem;line-height:1.5;margin:.2em 0 .8em;text-align:center}
+p{margin:.3em 0}
+.muted{color:var(--soft);text-align:center;font-size:.95rem}
+.card{background:#ffffff0f;border:1px solid #ffffff22;border-radius:20px;padding:22px 18px}
+button{font:inherit;width:100%;min-height:56px;border-radius:16px;border:1px solid #ffffff2e;background:#ffffff14;color:var(--ink);font-weight:700;margin-top:12px;cursor:pointer;font-size:1.05rem}
+button.primary{background:var(--gold);color:#20180a;border-color:transparent}
+button.a{background:var(--a);color:#2a1008;border-color:transparent}
+button.b{background:var(--b);color:#05202c;border-color:transparent}
+input{font:inherit;width:100%;min-height:54px;border-radius:14px;border:1px solid #ffffff2e;background:#ffffff12;color:var(--ink);padding:10px 14px;margin-top:10px;text-align:center}
+.row{display:flex;gap:10px}
+.row>button{margin-top:12px}
+.badge{display:inline-block;padding:4px 12px;border-radius:999px;font-size:.85rem;font-weight:700}
+.badge.a{background:#f08a6c33;color:var(--a)}
+.badge.b{background:#6cc4f033;color:var(--b)}
+.reveal{display:flex;gap:10px;margin:14px 0 4px}
+.reveal>div{flex:1;text-align:center;background:#ffffff0d;border:1px solid #ffffff1f;border-radius:14px;padding:12px 6px}
+.reveal small{display:block;color:var(--soft);font-size:.8rem;margin-bottom:4px}
+.reveal b{font-size:1.05rem}
+.verdict{text-align:center;font-weight:900;font-size:1.2rem;margin-top:14px}
+.score{text-align:center;font-size:2.4rem;font-weight:900;color:var(--gold);margin:.1em 0}
+.tiny{font-size:.85rem;color:var(--soft);text-align:center;margin-top:18px}
+.fade{animation:f .45s ease}
+@keyframes f{from{opacity:0;transform:translateY(8px)}}
+</style></head>
+<body><div class="wrap" id="app"></div>
+<script>
+const QS=[
+"مين بيصالح التاني الأول؟","مين بيزعل أسرع؟","مين بيصرف أكتر؟","مين بيصحى بدري؟",
+"مين بيتكلم في التليفون أطول؟","مين بيقول «أنا جعان» الأول؟","مين بينسى المواعيد؟",
+"مين بيفكر في التاني أكتر؟","مين بيغار أكتر؟","مين بيضحك على أسوأ نكتة؟",
+"مين بيختار الأكل؟","مين بيتأخر دايمًا؟","مين بيقول «بحبك» الأول؟",
+"مين بيزعق في الخناقة؟","مين بيحب ينام بدري؟","مين بيعمل مفاجآت أحلى؟"
+];
+const S={names:['أنا','هي'],i:0,first:null,agree:0,rounds:0};
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pick=()=>{const p=[...QS].sort(()=>Math.random()-.5);return p.slice(0,10)};
+let deck=[];
+
+function screen(html,fn){app.innerHTML='<div class="fade">'+html+'</div>';if(fn)fn()}
+
+function start(){
+  screen(`<div class="card">
+    <h1>مين أكتر؟</h1>
+    <p class="muted">لعبة الاتنين. كل واحد يصوّت من غير ما التاني يشوف.</p>
+    <input id="n1" value="${esc(S.names[0])}" maxlength="14" placeholder="اسمك">
+    <input id="n2" value="${esc(S.names[1])}" maxlength="14" placeholder="اسمها">
+    <button class="primary" id="go">يلا بينا</button>
+    <p class="tiny">١٠ أسئلة، حوالي ٥ دقايق.</p>
+  </div>`,()=>{
+    document.getElementById('go').onclick=()=>{
+      const a=document.getElementById('n1').value.trim()||'أنا';
+      const b=document.getElementById('n2').value.trim()||'هي';
+      S.names=[a,b];S.i=0;S.agree=0;S.rounds=0;deck=pick();question();
+    };
+  });
+}
+
+function question(){
+  const q=deck[S.i];
+  screen(`<div class="card">
+    <p class="muted">سؤال ${S.i+1} من ${deck.length}</p>
+    <h2>${esc(q)}</h2>
+    <p class="muted">${esc(S.names[0])} يصوّت الأول</p>
+    <button class="a" id="a">${esc(S.names[0])}</button>
+    <button class="b" id="b">${esc(S.names[1])}</button>
+  </div>`,()=>{
+    document.getElementById('a').onclick=()=>{S.first=0;pass()};
+    document.getElementById('b').onclick=()=>{S.first=1;pass()};
+  });
+}
+
+function pass(){
+  screen(`<div class="card" style="text-align:center">
+    <p class="muted">تمام، اتسجل.</p>
+    <h2>سلّم الموبايل لـ ${esc(S.names[1-S.first])}</h2>
+    <p class="muted">مايبصش على اللي قبله 😄</p>
+    <button class="primary" id="ok">جاهز</button>
+  </div>`,()=>{
+    document.getElementById('ok').onclick=second;
+  });
+}
+
+function second(){
+  screen(`<div class="card">
+    <p class="muted">سؤال ${S.i+1} من ${deck.length}</p>
+    <h2>${esc(deck[S.i])}</h2>
+    <p class="muted">دور ${esc(S.names[1-S.first])}</p>
+    <button class="a" id="a">${esc(S.names[0])}</button>
+    <button class="b" id="b">${esc(S.names[1])}</button>
+  </div>`,()=>{
+    document.getElementById('a').onclick=()=>reveal(0);
+    document.getElementById('b').onclick=()=>reveal(1);
+  });
+}
+
+function reveal(secondPick){
+  const f=S.first,s=secondPick;
+  S.rounds++; const same=f===s; if(same)S.agree++;
+  const v=same
+    ? ['اتفقوا! 😄','متفقين والله 😂','نفس الإجابة، مش مصدق 😄','توافق تام 👏'][Math.floor(Math.random()*4)]
+    : ['مختلفين 😅','كل واحد شايف نفسه 😂','خناقة صغيرة 😄','مش متفقين خالص 😅'][Math.floor(Math.random()*4)];
+  screen(`<div class="card">
+    <h2 style="margin-bottom:.2em">${esc(deck[S.i])}</h2>
+    <div class="reveal">
+      <div><small>${esc(S.names[0])} قال</small><b>${esc(S.names[f===0?0:1])}</b></div>
+      <div><small>${esc(S.names[1])} قال</small><b>${esc(S.names[s===0?0:1])}</b></div>
+    </div>
+    <p class="verdict">${v}</p>
+    <button class="primary" id="next">${S.i+1<deck.length?'السؤال اللي بعده':'النتيجة'}</button>
+  </div>`,()=>{
+    document.getElementById('next').onclick=()=>{
+      S.i++;
+      if(S.i<deck.length)question();else end();
+    };
+  });
+}
+
+function end(){
+  const pct=Math.round(S.agree/S.rounds*100);
+  let line = pct>=80?'انتو شبه بعض أوي، ده مش طبيعي 😄'
+    : pct>=50?'نص نص، عادي يعني 😅'
+    : 'مختلفين في كل حاجة ولسه مع بعض، دي حكاية 👏';
+  screen(`<div class="card" style="text-align:center">
+    <p class="muted">النتيجة</p>
+    <div class="score">${S.agree} / ${S.rounds}</div>
+    <p>${pct}% توافق</p>
+    <p class="verdict" style="margin-top:8px">${line}</p>
+    <button class="primary" id="again">نلعب تاني</button>
+  </div>`,()=>{
+    document.getElementById('again').onclick=()=>{S.i=0;S.agree=0;S.rounds=0;deck=pick();question()};
+  });
+}
+
+start();
+</script>
+</body></html>
